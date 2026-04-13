@@ -46,7 +46,18 @@ body { font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; backgrou
 
 /* ── 그리드 ── */
 .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
-@media(max-width:540px){ .grid{ grid-template-columns:repeat(1,1fr); } }
+@media(max-width:540px){
+  .grid{ grid-template-columns:repeat(1,1fr); }
+  .type-tab { padding:12px 0; font-size:14px; }
+  .type-tab .soon { font-size:11px; }
+  .apply-tab { padding:10px 2px; font-size:12px; line-height:1.3; }
+  .apply-desc { padding:8px 10px; }
+  .apply-desc-text { font-size:13px; }
+  .controls { flex-direction:column; gap:6px; }
+  .sido-filter { flex-wrap:nowrap; overflow-x:auto; padding-bottom:2px; -webkit-overflow-scrolling:touch; }
+  .sido-btn { padding:5px 12px; font-size:13px; }
+  .sort-select { width:100%; }
+}
 
 /* ── 카드 ── */
 .card { background:#fff; border-radius:12px; padding:20px; box-shadow:0 1px 4px rgba(0,0,0,.07); display:flex; flex-direction:column; gap:12px; }
@@ -69,12 +80,11 @@ body { font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; backgrou
 .prog-bar.c-green  { background:linear-gradient(90deg,#22c55e,#4ade80); }
 .prog-bar.c-yellow { background:linear-gradient(90deg,#f59e0b,#fbbf24); }
 .prog-bar.c-red    { background:linear-gradient(90deg,#ef4444,#f87171); }
-.rate-row { display:flex; flex-direction:column; align-items:flex-end; gap:2px; }
-.rate-num { font-size:30px; font-weight:800; }
+.rate-row { display:flex; align-items:flex-end; justify-content:flex-end; }
+.rate-num { font-size:26px; font-weight:800; }
 .rate-num.c-green  { color:#16a34a; }
 .rate-num.c-yellow { color:#d97706; }
 .rate-num.c-red    { color:#dc2626; }
-.rate-label { font-size:13px; color:#aaa; font-weight:400; }
 
 /* ── 공지 토글 ── */
 .note-btn { margin-top:10px; display:flex; align-items:center; gap:5px; background:#fff8e1; border:1px solid #f59e0b; color:#92400e; font-size:13px; font-weight:600; padding:6px 12px; border-radius:8px; cursor:pointer; width:100%; justify-content:center; transition:background .15s; }
@@ -296,7 +306,7 @@ function renderPage() {
   </div>
   <div class="card-footer">
     <div class="prog-bg"><div class="prog-bar ${c}" style="width:${w}%"></div></div>
-    <div class="rate-row"><span class="rate-num ${c}">${rate}%</span><span class="rate-label">${exhausted ? '100% 소진되었어요' : rate + '% 소진되었어요'}</span></div>
+    <div class="rate-row"><span class="rate-num ${c}">${rate}% 소진</span></div>
     ${d.note ? `<button class="note-btn" onclick="toggleNote(this)">📢 공지 보기</button><div class="note-content">${d.note.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>` : ''}
   </div>
 </div>`;
