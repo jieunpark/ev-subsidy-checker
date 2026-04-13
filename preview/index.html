@@ -12,9 +12,9 @@ body { font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; backgrou
 
 
 /* ── 데이터 출처 ── */
-.data-source { font-size:12px; color:#aaa; text-align:right; margin-bottom:10px; }
-.data-source a { color:#aaa; text-decoration:underline; }
-.data-source a:hover { color:#555; }
+.data-source { font-size:13px; color:#555; text-align:right; margin-bottom:10px; }
+.data-source a { color:#2563eb; text-decoration:underline; font-weight:500; }
+.data-source a:hover { color:#1d4ed8; }
 
 /* ── 차종 탭 ── */
 .type-tabs { display:grid; grid-template-columns:repeat(3,1fr); border-radius:12px; overflow:hidden; margin-bottom:10px; border:2px solid #1a1a2e; }
@@ -114,7 +114,7 @@ body { font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; backgrou
   <div class="controls">
     <div class="sido-filter" id="sido-filter"></div>
     <select class="sort-select" id="sort-select" onchange="applyFilter()">
-      <option value="name-asc">지역명순</option>
+      <option value="original">지역순</option>
       <option value="rate-desc">소진율 높은순</option>
       <option value="rate-asc">소진율 낮은순</option>
       <option value="remaining-desc">잔여 많은순</option>
@@ -225,7 +225,7 @@ function applyFilter() {
     return;
   }
 
-  let data = (currentType === '화물' ? DATA_CARGO : DATA).slice();
+  let data = (currentType === '화물' ? DATA_CARGO : DATA).map((d, i) => ({ ...d, _idx: i }));
   if (currentSido !== '전체') data = data.filter(d => d.sido === currentSido);
 
   // 신청유형별 소진율 계산 (출고잔여=0이면 100% 고정)
@@ -246,7 +246,7 @@ function applyFilter() {
   if      (sort === 'rate-desc')      data.sort((a, b) => b._rate - a._rate);
   else if (sort === 'rate-asc')       data.sort((a, b) => a._rate - b._rate);
   else if (sort === 'remaining-desc') data.sort((a, b) => getVal(b,'announced') - getVal(a,'announced'));
-  else                                data.sort((a, b) => a.region.localeCompare(b.region, 'ko'));
+  else                                data.sort((a, b) => a._idx - b._idx);
 
   filtered = data;
   renderPage();
