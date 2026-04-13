@@ -46,14 +46,14 @@ body { font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; backgrou
 /* ── 카드 ── */
 .card { background:#fff; border-radius:12px; padding:20px; box-shadow:0 1px 4px rgba(0,0,0,.07); display:flex; flex-direction:column; gap:12px; }
 .card-head { display:flex; flex-direction:column; gap:4px; }
-.card-region { font-size:17px; font-weight:700; color:#1a1a2e; }
-.card-sido   { font-size:13px; color:#aaa; }
-.closed-badge { display:inline-block; background:#fef2f2; color:#dc2626; font-size:12px; padding:2px 8px; border-radius:4px; font-weight:700; margin-top:2px; width:fit-content; }
+.card-region { font-size:21px; font-weight:700; color:#1a1a2e; }
+.card-sido   { font-size:17px; color:#aaa; }
+.closed-badge { display:inline-block; background:#fef2f2; color:#dc2626; font-size:16px; padding:2px 8px; border-radius:4px; font-weight:700; margin-top:2px; width:fit-content; }
 
 .card-stats { display:flex; flex-direction:column; gap:7px; }
 .stat-row { display:flex; justify-content:space-between; align-items:center; }
-.stat-label { font-size:13px; color:#888; }
-.stat-val   { font-size:14px; font-weight:600; color:#333; }
+.stat-label { font-size:17px; color:#888; }
+.stat-val   { font-size:18px; font-weight:600; color:#333; }
 .stat-val.blue  { color:#2563eb; }
 .stat-val.green { color:#16a34a; }
 
@@ -63,11 +63,12 @@ body { font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; backgrou
 .prog-bar.c-green  { background:linear-gradient(90deg,#22c55e,#4ade80); }
 .prog-bar.c-yellow { background:linear-gradient(90deg,#f59e0b,#fbbf24); }
 .prog-bar.c-red    { background:linear-gradient(90deg,#ef4444,#f87171); }
-.rate-row { display:flex; justify-content:flex-end; }
-.rate-num { font-size:26px; font-weight:800; }
+.rate-row { display:flex; flex-direction:column; align-items:flex-end; gap:2px; }
+.rate-num { font-size:30px; font-weight:800; }
 .rate-num.c-green  { color:#16a34a; }
 .rate-num.c-yellow { color:#d97706; }
 .rate-num.c-red    { color:#dc2626; }
+.rate-label { font-size:13px; color:#aaa; font-weight:400; }
 
 /* ── 페이지네이션 ── */
 .pagination { display:flex; justify-content:center; align-items:center; gap:6px; margin-top:28px; flex-wrap:wrap; }
@@ -223,8 +224,8 @@ function applyFilter() {
   // 신청유형별 소진율 계산
   data = data.map(d => {
     const ann = getVal(d, 'announced');
-    const app = getVal(d, 'applied');
-    return { ...d, _rate: ann > 0 ? Math.round(app / ann * 100) : 0 };
+    const dlv = getVal(d, 'delivered');
+    return { ...d, _rate: ann > 0 ? Math.round(dlv / ann * 100) : 0 };
   });
 
   // 공고 0인 유형은 숨김
@@ -275,7 +276,7 @@ function renderPage() {
   </div>
   <div class="card-footer">
     <div class="prog-bg"><div class="prog-bar ${c}" style="width:${w}%"></div></div>
-    <div class="rate-row"><span class="rate-num ${c}">${rate}%</span></div>
+    <div class="rate-row"><span class="rate-num ${c}">${rate}%</span><span class="rate-label">${rate}% 소진되었어요</span></div>
   </div>
 </div>`;
       }).join('');
