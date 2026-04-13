@@ -28,7 +28,8 @@ def update_html(data: list, html_path: Path = HTML_PATH, vehicle_type: str = '�
 
     new_block = (
         f'{marker_start}\n'
-        f'{var_name}{json.dumps(data, ensure_ascii=False, separators=(",", ":"))};'
+        # </script> 문자열이 있으면 스크립트 태그가 조기 종료되므로 이스케이프
+        f'{var_name}{json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</script>", "<\\/script>")};'
         f'\n{marker_end}'
     )
 
@@ -41,7 +42,8 @@ def update_html(data: list, html_path: Path = HTML_PATH, vehicle_type: str = '�
         print(f"오류: HTML 파일에서 DATA 마커({marker_start})를 찾을 수 없습니다.")
         sys.exit(1)
 
-    updated = pattern.sub(new_block, content)
+    # lambda 사용: re.sub 대체 문자열에서 \n 등이 리터럴로 변환되는 것 방지
+    updated = pattern.sub(lambda m: new_block, content)
     html_path.write_text(updated, encoding='utf-8')
     print(f"업데이트 완료: {html_path}  ({len(data)}개 지역, 차종={vehicle_type})")
 

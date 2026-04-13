@@ -96,6 +96,15 @@ def excel_to_json(excel_path: str, special_key: str = 'taxi') -> list:
             rem_total   = int(_num(r[16]))
             rem_general = int(_num(r[17]))
 
+            # 비고 (V열 = col21) — 제어문자 제거
+            note_raw = r[21] if len(r) > 21 else None
+            if pd.notna(note_raw) and str(note_raw).strip() not in ('', 'nan'):
+                import re as _re
+                # 제어문자 및 백틱 제거 (JS 템플릿 리터럴 오염 방지)
+                note = _re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f`]', '', str(note_raw).strip())
+            else:
+                note = ''
+
             rate = round(app_total / ann_total * 100) if ann_total > 0 else 0
 
             result.append({
@@ -134,6 +143,7 @@ def excel_to_json(excel_path: str, special_key: str = 'taxi') -> list:
                     "general": rem_general,
                 },
                 "rate": rate,
+                "note": note,
             })
         except Exception:
             pass
