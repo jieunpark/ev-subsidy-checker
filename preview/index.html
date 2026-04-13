@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 전기자동차 보조금 소진 현황</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; background: #f4f6f9; color: #1a1a2e; }
+
+.wrap { max-width: 1100px; margin: 0 auto; padding: 32px 16px; }
+
+/* 헤더 */
+.header { margin-bottom: 24px; }
+.header h1 { font-size: 20px; font-weight: 700; }
+.header p  { font-size: 12px; color: #999; margin-top: 5px; }
+.update-badge { display:inline-block; background:#e8f4fd; color:#2563eb; font-size:11px; padding:2px 10px; border-radius:20px; margin-top:6px; font-weight:600; }
+
+/* 차종 탭 */
+.tabs { display:flex; gap:8px; margin-bottom:16px; }
+.tab { padding:7px 18px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; border:2px solid transparent; transition:all .15s; background:#fff; color:#888; }
+.tab.active { background:#1a1a2e; color:#fff; border-color:#1a1a2e; }
+.tab:hover:not(.active) { border-color:#1a1a2e; color:#1a1a2e; }
+.tab .cnt { font-size:11px; opacity:.7; margin-left:3px; }
+
+/* 필터/정렬 바 */
+.controls { display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap; align-items:center; }
+.sido-filter { display:flex; gap:5px; flex-wrap:wrap; flex:1; }
+.sido-btn { padding:4px 11px; border-radius:6px; font-size:12px; cursor:pointer; border:1px solid #ddd; background:#fff; color:#555; transition:all .15s; white-space:nowrap; }
+.sido-btn.active { background:#2563eb; color:#fff; border-color:#2563eb; }
+.sido-btn:hover:not(.active) { border-color:#2563eb; color:#2563eb; }
+.sort-select { padding:5px 10px; border-radius:6px; border:1px solid #ddd; font-size:12px; background:#fff; cursor:pointer; color:#555; flex-shrink:0; }
+
+/* 그리드 */
+.grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+@media(max-width:900px){ .grid{ grid-template-columns:repeat(3,1fr); } }
+@media(max-width:640px){ .grid{ grid-template-columns:repeat(2,1fr); } }
+
+/* 카드 */
+.card { background:#fff; border-radius:12px; padding:16px; box-shadow:0 1px 4px rgba(0,0,0,.07); display:flex; flex-direction:column; gap:10px; }
+.card-head { display:flex; flex-direction:column; gap:3px; }
+.card-region { font-size:15px; font-weight:700; color:#1a1a2e; }
+.card-sido   { font-size:11px; color:#aaa; }
+.closed-badge { display:inline-block; background:#fef2f2; color:#dc2626; font-size:10px; padding:1px 7px; border-radius:4px; font-weight:700; margin-top:2px; width:fit-content; }
+
+.card-stats { display:flex; flex-direction:column; gap:5px; }
+.stat-row { display:flex; justify-content:space-between; align-items:center; }
+.stat-label { font-size:11px; color:#888; }
+.stat-val   { font-size:12px; font-weight:600; color:#333; }
+.stat-val.blue  { color:#2563eb; }
+.stat-val.green { color:#16a34a; }
+
+.card-footer { margin-top:2px; }
+.prog-bg { background:#f0f0f0; border-radius:99px; height:8px; margin-bottom:6px; overflow:hidden; }
+.prog-bar { height:8px; border-radius:99px; }
+.prog-bar.c-green  { background:linear-gradient(90deg,#22c55e,#4ade80); }
+.prog-bar.c-yellow { background:linear-gradient(90deg,#f59e0b,#fbbf24); }
+.prog-bar.c-red    { background:linear-gradient(90deg,#ef4444,#f87171); }
+.rate-row { display:flex; justify-content:flex-end; }
+.rate-num { font-size:20px; font-weight:800; }
+.rate-num.c-green  { color:#16a34a; }
+.rate-num.c-yellow { color:#d97706; }
+.rate-num.c-red    { color:#dc2626; }
+
+/* 페이지네이션 */
+.pagination { display:flex; justify-content:center; align-items:center; gap:6px; margin-top:28px; flex-wrap:wrap; }
+.page-btn { min-width:34px; height:34px; padding:0 8px; border-radius:8px; border:1px solid #ddd; background:#fff; font-size:13px; cursor:pointer; color:#555; transition:all .15s; }
+.page-btn.active { background:#1a1a2e; color:#fff; border-color:#1a1a2e; font-weight:700; }
+.page-btn:hover:not(.active):not(:disabled) { border-color:#2563eb; color:#2563eb; }
+.page-btn:disabled { opacity:.35; cursor:default; }
+.page-info { font-size:12px; color:#aaa; margin:0 4px; }
+
+/* 빈 상태 */
+.empty { text-align:center; padding:60px 0; color:#bbb; font-size:14px; grid-column:1/-1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <h1>⚡ 2026년 전기자동차 보조금 소진 현황</h1>
+    <p>민간보급사업 기준 | 접수 소진율 = 접수대수 ÷ 민간공고대수</p>
+    <span class="update-badge">📅 2026년 상반기 기준</span>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchType('승용')">승용차</div>
+    <div class="tab" onclick="switchType('화물')">화물차 <span class="cnt">준비중</span></div>
+    <div class="tab" onclick="switchType('승합')">승합차 <span class="cnt">준비중</span></div>
+  </div>
+
+  <div class="controls">
+    <div class="sido-filter" id="sido-filter"></div>
+    <select class="sort-select" id="sort-select" onchange="applyFilter()">
+      <option value="rate-desc">소진율 높은순</option>
+      <option value="rate-asc">소진율 낮은순</option>
+      <option value="remaining-desc">잔여 많은순</option>
+      <option value="name-asc">지역명순</option>
+    </select>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <div class="pagination" id="pagination"></div>
+</div>
+
+<script>
+// ==DATA_START==
+const DATA = [{"sido":"서울","region":"서울특별시","announced":11340,"applied":6656,"delivered":5050,"deliveryRemaining":6290,"remaining":4684,"rate":59},{"sido":"부산","region":"부산광역시","announced":4126,"applied":4110,"delivered":2897,"deliveryRemaining":1229,"remaining":16,"rate":100},{"sido":"대구","region":"대구광역시","announced":1215,"applied":1151,"delivered":1110,"deliveryRemaining":105,"remaining":64,"rate":95},{"sido":"인천","region":"인천광역시","announced":4700,"applied":4908,"delivered":3656,"deliveryRemaining":1044,"remaining":0,"rate":104},{"sido":"광주","region":"광주광역시","announced":1930,"applied":1909,"delivered":1817,"deliveryRemaining":113,"remaining":21,"rate":99},{"sido":"대전","region":"대전광역시","announced":924,"applied":1300,"delivered":1234,"deliveryRemaining":0,"remaining":0,"rate":141},{"sido":"울산","region":"울산광역시","announced":1736,"applied":1658,"delivered":1295,"deliveryRemaining":441,"remaining":78,"rate":96},{"sido":"세종","region":"세종특별자치시","announced":797,"applied":556,"delivered":519,"deliveryRemaining":278,"remaining":241,"rate":70},{"sido":"경기","region":"수원시","announced":2470,"applied":2009,"delivered":1613,"deliveryRemaining":857,"remaining":461,"rate":81},{"sido":"경기","region":"성남시","announced":1949,"applied":1094,"delivered":821,"deliveryRemaining":1128,"remaining":855,"rate":56},{"sido":"경기","region":"의정부시","announced":700,"applied":534,"delivered":376,"deliveryRemaining":324,"remaining":166,"rate":76},{"sido":"경기","region":"안양시","announced":1350,"applied":655,"delivered":434,"deliveryRemaining":916,"remaining":695,"rate":49},{"sido":"경기","region":"부천시","announced":350,"applied":362,"delivered":328,"deliveryRemaining":22,"remaining":0,"rate":103},{"sido":"경기","region":"광명시","announced":450,"applied":371,"delivered":324,"deliveryRemaining":126,"remaining":79,"rate":82},{"sido":"경기","region":"평택시","announced":1296,"applied":1030,"delivered":928,"deliveryRemaining":368,"remaining":266,"rate":79},{"sido":"경기","region":"동두천시","announced":165,"applied":99,"delivered":76,"deliveryRemaining":89,"remaining":66,"rate":60},{"sido":"경기","region":"안산시","announced":800,"applied":538,"delivered":382,"deliveryRemaining":418,"remaining":262,"rate":67},{"sido":"경기","region":"고양시","announced":2500,"applied":1578,"delivered":1156,"deliveryRemaining":1344,"remaining":922,"rate":63},{"sido":"경기","region":"과천시","announced":220,"applied":143,"delivered":106,"deliveryRemaining":114,"remaining":77,"rate":65},{"sido":"경기","region":"구리시","announced":400,"applied":252,"delivered":172,"deliveryRemaining":228,"remaining":148,"rate":63},{"sido":"경기","region":"남양주시","announced":1000,"applied":1097,"delivered":954,"deliveryRemaining":46,"remaining":0,"rate":110},{"sido":"경기","region":"오산시","announced":600,"applied":465,"delivered":406,"deliveryRemaining":194,"remaining":135,"rate":78},{"sido":"경기","region":"시흥시","announced":650,"applied":521,"delivered":483,"deliveryRemaining":167,"remaining":129,"rate":80},{"sido":"경기","region":"군포시","announced":750,"applied":301,"delivered":212,"deliveryRemaining":538,"remaining":449,"rate":40},{"sido":"경기","region":"의왕시","announced":300,"applied":244,"delivered":221,"deliveryRemaining":79,"remaining":56,"rate":81},{"sido":"경기","region":"하남시","announced":630,"applied":591,"delivered":464,"deliveryRemaining":166,"remaining":39,"rate":94},{"sido":"경기","region":"용인시","announced":2000,"applied":1718,"delivered":1564,"deliveryRemaining":436,"remaining":282,"rate":86},{"sido":"경기","region":"파주시","announced":1229,"applied":978,"delivered":893,"deliveryRemaining":336,"remaining":251,"rate":80},{"sido":"경기","region":"이천시","announced":668,"applied":520,"delivered":388,"deliveryRemaining":280,"remaining":148,"rate":78},{"sido":"경기","region":"안성시","announced":442,"applied":302,"delivered":281,"deliveryRemaining":161,"remaining":140,"rate":68},{"sido":"경기","region":"김포시","announced":1031,"applied":886,"delivered":675,"deliveryRemaining":356,"remaining":145,"rate":86},{"sido":"경기","region":"화성시","announced":3407,"applied":2814,"delivered":2115,"deliveryRemaining":1292,"remaining":593,"rate":83},{"sido":"경기","region":"광주시","announced":775,"applied":626,"delivered":495,"deliveryRemaining":280,"remaining":149,"rate":81},{"sido":"경기","region":"양주시","announced":1118,"applied":686,"delivered":491,"deliveryRemaining":627,"remaining":432,"rate":61},{"sido":"경기","region":"포천시","announced":480,"applied":156,"delivered":84,"deliveryRemaining":396,"remaining":324,"rate":32},{"sido":"경기","region":"여주시","announced":255,"applied":168,"delivered":154,"deliveryRemaining":101,"remaining":87,"rate":66},{"sido":"경기","region":"연천군","announced":174,"applied":107,"delivered":102,"deliveryRemaining":72,"remaining":67,"rate":61},{"sido":"경기","region":"가평군","announced":170,"applied":119,"delivered":82,"deliveryRemaining":88,"remaining":51,"rate":70},{"sido":"경기","region":"양평군","announced":489,"applied":315,"delivered":248,"deliveryRemaining":241,"remaining":174,"rate":64},{"sido":"강원","region":"춘천시","announced":800,"applied":557,"delivered":435,"deliveryRemaining":365,"remaining":243,"rate":70},{"sido":"강원","region":"원주시","announced":1200,"applied":867,"delivered":672,"deliveryRemaining":528,"remaining":333,"rate":72},{"sido":"강원","region":"강릉시","announced":600,"applied":378,"delivered":256,"deliveryRemaining":344,"remaining":222,"rate":63},{"sido":"강원","region":"동해시","announced":210,"applied":132,"delivered":104,"deliveryRemaining":106,"remaining":78,"rate":63},{"sido":"강원","region":"태백시","announced":148,"applied":49,"delivered":39,"deliveryRemaining":109,"remaining":99,"rate":33},{"sido":"강원","region":"속초시","announced":319,"applied":130,"delivered":90,"deliveryRemaining":229,"remaining":189,"rate":41},{"sido":"강원","region":"삼척시","announced":220,"applied":77,"delivered":62,"deliveryRemaining":158,"remaining":143,"rate":35},{"sido":"강원","region":"홍천군","announced":170,"applied":101,"delivered":69,"deliveryRemaining":101,"remaining":69,"rate":59},{"sido":"강원","region":"횡성군","announced":150,"applied":58,"delivered":41,"deliveryRemaining":109,"remaining":92,"rate":39},{"sido":"강원","region":"영월군","announced":130,"applied":41,"delivered":33,"deliveryRemaining":97,"remaining":89,"rate":32},{"sido":"강원","region":"평창군","announced":130,"applied":57,"delivered":49,"deliveryRemaining":81,"remaining":73,"rate":44},{"sido":"강원","region":"정선군","announced":100,"applied":49,"delivered":30,"deliveryRemaining":70,"remaining":51,"rate":49},{"sido":"강원","region":"철원군","announced":140,"applied":53,"delivered":38,"deliveryRemaining":102,"remaining":87,"rate":38},{"sido":"강원","region":"화천군","announced":35,"applied":20,"delivered":15,"deliveryRemaining":20,"remaining":15,"rate":57},{"sido":"강원","region":"양구군","announced":80,"applied":40,"delivered":27,"deliveryRemaining":53,"remaining":40,"rate":50},{"sido":"강원","region":"인제군","announced":150,"applied":55,"delivered":42,"deliveryRemaining":108,"remaining":95,"rate":37},{"sido":"강원","region":"고성군","announced":30,"applied":32,"delivered":28,"deliveryRemaining":2,"remaining":0,"rate":107},{"sido":"강원","region":"양양군","announced":120,"applied":37,"delivered":31,"deliveryRemaining":89,"remaining":83,"rate":31},{"sido":"충북","region":"청주시","announced":2250,"applied":1642,"delivered":1080,"deliveryRemaining":1170,"remaining":608,"rate":73},{"sido":"충북","region":"충주시","announced":735,"applied":681,"delivered":676,"deliveryRemaining":59,"remaining":54,"rate":93},{"sido":"충북","region":"제천시","announced":800,"applied":467,"delivered":442,"deliveryRemaining":358,"remaining":333,"rate":58},{"sido":"충북","region":"보은군","announced":100,"applied":88,"delivered":64,"deliveryRemaining":36,"remaining":12,"rate":88},{"sido":"충북","region":"옥천군","announced":100,"applied":104,"delivered":100,"deliveryRemaining":0,"remaining":0,"rate":104},{"sido":"충북","region":"영동군","announced":175,"applied":91,"delivered":67,"deliveryRemaining":108,"remaining":84,"rate":52},{"sido":"충북","region":"증평군","announced":100,"applied":55,"delivered":54,"deliveryRemaining":46,"remaining":45,"rate":55},{"sido":"충북","region":"진천군","announced":800,"applied":471,"delivered":353,"deliveryRemaining":447,"remaining":329,"rate":59},{"sido":"충북","region":"괴산군","announced":100,"applied":63,"delivered":56,"deliveryRemaining":44,"remaining":37,"rate":63},{"sido":"충북","region":"음성군","announced":240,"applied":262,"delivered":241,"deliveryRemaining":0,"remaining":0,"rate":109},{"sido":"충북","region":"단양군","announced":120,"applied":102,"delivered":78,"deliveryRemaining":42,"remaining":18,"rate":85},{"sido":"충남","region":"천안시","announced":856,"applied":1119,"delivered":1069,"deliveryRemaining":0,"remaining":0,"rate":131},{"sido":"충남","region":"공주시","announced":130,"applied":155,"delivered":133,"deliveryRemaining":0,"remaining":0,"rate":119},{"sido":"충남","region":"보령시","announced":70,"applied":119,"delivered":118,"deliveryRemaining":0,"remaining":0,"rate":170},{"sido":"충남","region":"아산시","announced":592,"applied":685,"delivered":638,"deliveryRemaining":0,"remaining":0,"rate":116},{"sido":"충남","region":"서산시","announced":337,"applied":247,"delivered":246,"deliveryRemaining":91,"remaining":90,"rate":73},{"sido":"충남","region":"논산시","announced":149,"applied":174,"delivered":155,"deliveryRemaining":0,"remaining":0,"rate":117},{"sido":"충남","region":"계룡시","announced":130,"applied":117,"delivered":117,"deliveryRemaining":13,"remaining":13,"rate":90},{"sido":"충남","region":"당진시","announced":300,"applied":359,"delivered":241,"deliveryRemaining":59,"remaining":0,"rate":120},{"sido":"충남","region":"금산군","announced":100,"applied":101,"delivered":90,"deliveryRemaining":10,"remaining":0,"rate":101},{"sido":"충남","region":"부여군","announced":150,"applied":107,"delivered":95,"deliveryRemaining":55,"remaining":43,"rate":71},{"sido":"충남","region":"서천군","announced":66,"applied":68,"delivered":60,"deliveryRemaining":6,"remaining":0,"rate":103},{"sido":"충남","region":"청양군","announced":91,"applied":69,"delivered":66,"deliveryRemaining":25,"remaining":22,"rate":76},{"sido":"충남","region":"홍성군","announced":200,"applied":176,"delivered":133,"deliveryRemaining":67,"remaining":24,"rate":88},{"sido":"충남","region":"예산군","announced":120,"applied":114,"delivered":86,"deliveryRemaining":34,"remaining":6,"rate":95},{"sido":"충남","region":"태안군","announced":205,"applied":132,"delivered":115,"deliveryRemaining":90,"remaining":73,"rate":64},{"sido":"전북","region":"전주시","announced":640,"applied":860,"delivered":641,"deliveryRemaining":0,"remaining":0,"rate":134},{"sido":"전북","region":"군산시","announced":380,"applied":419,"delivered":382,"deliveryRemaining":0,"remaining":0,"rate":110},{"sido":"전북","region":"익산시","announced":200,"applied":328,"delivered":200,"deliveryRemaining":0,"remaining":0,"rate":164},{"sido":"전북","region":"정읍시","announced":140,"applied":180,"delivered":149,"deliveryRemaining":0,"remaining":0,"rate":129},{"sido":"전북","region":"남원시","announced":120,"applied":121,"delivered":120,"deliveryRemaining":0,"remaining":0,"rate":101},{"sido":"전북","region":"김제시","announced":178,"applied":186,"delivered":170,"deliveryRemaining":8,"remaining":0,"rate":104},{"sido":"전북","region":"완주군","announced":160,"applied":231,"delivered":156,"deliveryRemaining":4,"remaining":0,"rate":144},{"sido":"전북","region":"진안군","announced":60,"applied":66,"delivered":60,"deliveryRemaining":0,"remaining":0,"rate":110},{"sido":"전북","region":"무주군","announced":37,"applied":39,"delivered":39,"deliveryRemaining":0,"remaining":0,"rate":105},{"sido":"전북","region":"장수군","announced":44,"applied":50,"delivered":41,"deliveryRemaining":3,"remaining":0,"rate":114},{"sido":"전북","region":"임실군","announced":67,"applied":62,"delivered":48,"deliveryRemaining":19,"remaining":5,"rate":93},{"sido":"전북","region":"순창군","announced":54,"applied":53,"delivered":51,"deliveryRemaining":3,"remaining":1,"rate":98},{"sido":"전북","region":"고창군","announced":57,"applied":58,"delivered":53,"deliveryRemaining":4,"remaining":0,"rate":102},{"sido":"전북","region":"부안군","announced":76,"applied":74,"delivered":68,"deliveryRemaining":8,"remaining":2,"rate":97},{"sido":"전남","region":"목포시","announced":96,"applied":112,"delivered":57,"deliveryRemaining":39,"remaining":0,"rate":117},{"sido":"전남","region":"여수시","announced":400,"applied":345,"delivered":341,"deliveryRemaining":59,"remaining":55,"rate":86},{"sido":"전남","region":"순천시","announced":500,"applied":476,"delivered":470,"deliveryRemaining":30,"remaining":24,"rate":95},{"sido":"전남","region":"나주시","announced":150,"applied":176,"delivered":151,"deliveryRemaining":0,"remaining":0,"rate":117},{"sido":"전남","region":"광양시","announced":300,"applied":299,"delivered":292,"deliveryRemaining":8,"remaining":1,"rate":100},{"sido":"전남","region":"담양군","announced":40,"applied":67,"delivered":60,"deliveryRemaining":0,"remaining":0,"rate":168},{"sido":"전남","region":"곡성군","announced":70,"applied":71,"delivered":70,"deliveryRemaining":0,"remaining":0,"rate":101},{"sido":"전남","region":"구례군","announced":54,"applied":54,"delivered":51,"deliveryRemaining":3,"remaining":0,"rate":100},{"sido":"전남","region":"고흥군","announced":70,"applied":101,"delivered":81,"deliveryRemaining":0,"remaining":0,"rate":144},{"sido":"전남","region":"보성군","announced":90,"applied":88,"delivered":84,"deliveryRemaining":6,"remaining":2,"rate":98},{"sido":"전남","region":"화순군","announced":70,"applied":83,"delivered":78,"deliveryRemaining":0,"remaining":0,"rate":119},{"sido":"전남","region":"장흥군","announced":52,"applied":50,"delivered":48,"deliveryRemaining":4,"remaining":2,"rate":96},{"sido":"전남","region":"강진군","announced":40,"applied":39,"delivered":37,"deliveryRemaining":3,"remaining":1,"rate":98},{"sido":"전남","region":"해남군","announced":497,"applied":197,"delivered":154,"deliveryRemaining":343,"remaining":300,"rate":40},{"sido":"전남","region":"영암군","announced":75,"applied":77,"delivered":76,"deliveryRemaining":0,"remaining":0,"rate":103},{"sido":"전남","region":"무안군","announced":140,"applied":163,"delivered":80,"deliveryRemaining":60,"remaining":0,"rate":116},{"sido":"전남","region":"함평군","announced":158,"applied":64,"delivered":46,"deliveryRemaining":112,"remaining":94,"rate":41},{"sido":"전남","region":"영광군","announced":138,"applied":198,"delivered":188,"deliveryRemaining":0,"remaining":0,"rate":143},{"sido":"전남","region":"장성군","announced":189,"applied":139,"delivered":73,"deliveryRemaining":116,"remaining":50,"rate":74},{"sido":"전남","region":"완도군","announced":20,"applied":41,"delivered":40,"deliveryRemaining":0,"remaining":0,"rate":205},{"sido":"전남","region":"진도군","announced":140,"applied":65,"delivered":49,"deliveryRemaining":91,"remaining":75,"rate":46},{"sido":"전남","region":"신안군","announced":70,"applied":72,"delivered":63,"deliveryRemaining":7,"remaining":0,"rate":103},{"sido":"경북","region":"포항시","announced":870,"applied":750,"delivered":583,"deliveryRemaining":287,"remaining":120,"rate":86},{"sido":"경북","region":"경주시","announced":972,"applied":659,"delivered":595,"deliveryRemaining":377,"remaining":313,"rate":68},{"sido":"경북","region":"김천시","announced":630,"applied":439,"delivered":324,"deliveryRemaining":306,"remaining":191,"rate":70},{"sido":"경북","region":"안동시","announced":320,"applied":313,"delivered":298,"deliveryRemaining":22,"remaining":7,"rate":98},{"sido":"경북","region":"구미시","announced":1050,"applied":821,"delivered":711,"deliveryRemaining":339,"remaining":229,"rate":78},{"sido":"경북","region":"영주시","announced":170,"applied":195,"delivered":165,"deliveryRemaining":5,"remaining":0,"rate":115},{"sido":"경북","region":"영천시","announced":150,"applied":86,"delivered":78,"deliveryRemaining":72,"remaining":64,"rate":57},{"sido":"경북","region":"상주시","announced":450,"applied":197,"delivered":159,"deliveryRemaining":291,"remaining":253,"rate":44},{"sido":"경북","region":"문경시","announced":250,"applied":128,"delivered":90,"deliveryRemaining":160,"remaining":122,"rate":51},{"sido":"경북","region":"경산시","announced":700,"applied":528,"delivered":461,"deliveryRemaining":239,"remaining":172,"rate":75},{"sido":"경북","region":"의성군","announced":125,"applied":90,"delivered":80,"deliveryRemaining":45,"remaining":35,"rate":72},{"sido":"경북","region":"청송군","announced":60,"applied":60,"delivered":58,"deliveryRemaining":2,"remaining":0,"rate":100},{"sido":"경북","region":"영양군","announced":49,"applied":24,"delivered":23,"deliveryRemaining":26,"remaining":25,"rate":49},{"sido":"경북","region":"영덕군","announced":80,"applied":53,"delivered":37,"deliveryRemaining":43,"remaining":27,"rate":66},{"sido":"경북","region":"청도군","announced":120,"applied":102,"delivered":87,"deliveryRemaining":33,"remaining":18,"rate":85},{"sido":"경북","region":"고령군","announced":54,"applied":53,"delivered":53,"deliveryRemaining":1,"remaining":1,"rate":98},{"sido":"경북","region":"성주군","announced":210,"applied":116,"delivered":84,"deliveryRemaining":126,"remaining":94,"rate":55},{"sido":"경북","region":"칠곡군","announced":266,"applied":202,"delivered":179,"deliveryRemaining":87,"remaining":64,"rate":76},{"sido":"경북","region":"예천군","announced":100,"applied":124,"delivered":63,"deliveryRemaining":37,"remaining":0,"rate":124},{"sido":"경북","region":"봉화군","announced":110,"applied":60,"delivered":55,"deliveryRemaining":55,"remaining":50,"rate":55},{"sido":"경북","region":"울진군","announced":100,"applied":100,"delivered":74,"deliveryRemaining":26,"remaining":0,"rate":100},{"sido":"경북","region":"울릉군","announced":101,"applied":100,"delivered":77,"deliveryRemaining":24,"remaining":1,"rate":99},{"sido":"경남","region":"창원시","announced":1400,"applied":1471,"delivered":1398,"deliveryRemaining":2,"remaining":0,"rate":105},{"sido":"경남","region":"진주시","announced":500,"applied":536,"delivered":515,"deliveryRemaining":0,"remaining":0,"rate":107},{"sido":"경남","region":"통영시","announced":150,"applied":166,"delivered":141,"deliveryRemaining":9,"remaining":0,"rate":111},{"sido":"경남","region":"사천시","announced":250,"applied":177,"delivered":139,"deliveryRemaining":111,"remaining":73,"rate":71},{"sido":"경남","region":"김해시","announced":995,"applied":990,"delivered":864,"deliveryRemaining":131,"remaining":5,"rate":99},{"sido":"경남","region":"밀양시","announced":350,"applied":169,"delivered":144,"deliveryRemaining":206,"remaining":181,"rate":48},{"sido":"경남","region":"거제시","announced":1050,"applied":555,"delivered":456,"deliveryRemaining":594,"remaining":495,"rate":53},{"sido":"경남","region":"양산시","announced":480,"applied":693,"delivered":641,"deliveryRemaining":0,"remaining":0,"rate":144},{"sido":"경남","region":"의령군","announced":70,"applied":45,"delivered":40,"deliveryRemaining":30,"remaining":25,"rate":64},{"sido":"경남","region":"함안군","announced":148,"applied":67,"delivered":44,"deliveryRemaining":104,"remaining":81,"rate":45},{"sido":"경남","region":"창녕군","announced":170,"applied":133,"delivered":112,"deliveryRemaining":58,"remaining":37,"rate":78},{"sido":"경남","region":"고성군","announced":110,"applied":71,"delivered":52,"deliveryRemaining":58,"remaining":39,"rate":65},{"sido":"경남","region":"남해군","announced":100,"applied":33,"delivered":29,"deliveryRemaining":71,"remaining":67,"rate":33},{"sido":"경남","region":"하동군","announced":110,"applied":35,"delivered":23,"deliveryRemaining":87,"remaining":75,"rate":32},{"sido":"경남","region":"산청군","announced":120,"applied":43,"delivered":32,"deliveryRemaining":88,"remaining":77,"rate":36},{"sido":"경남","region":"함양군","announced":104,"applied":34,"delivered":24,"deliveryRemaining":80,"remaining":70,"rate":33},{"sido":"경남","region":"거창군","announced":60,"applied":60,"delivered":60,"deliveryRemaining":0,"remaining":0,"rate":100},{"sido":"경남","region":"합천군","announced":180,"applied":76,"delivered":71,"deliveryRemaining":109,"remaining":104,"rate":42},{"sido":"제주","region":"제주특별자치도","announced":3998,"applied":1983,"delivered":1123,"deliveryRemaining":2875,"remaining":2015,"rate":50},{"sido":"공단","region":"한국환경공단","announced":30000,"applied":13686,"delivered":7394,"deliveryRemaining":22606,"remaining":16314,"rate":46}];
+// ==DATA_END==
+
+const PAGE_SIZE = 12;
+const SIDO_ORDER = ['전체','서울','부산','대구','인천','광주','대전','울산','세종','경기','강원','충북','충남','전북','전남','경북','경남','제주'];
+
+let currentType = '승용';
+let currentSido = '전체';
+let currentPage = 1;
+let filtered = [];
+
+function color(rate) {
+  return rate >= 90 ? 'c-red' : rate >= 60 ? 'c-yellow' : 'c-green';
+}
+
+function switchType(t) {
+  currentType = t;
+  currentPage = 1;
+  document.querySelectorAll('.tab').forEach((el, i) => {
+    el.classList.toggle('active', ['승용','화물','승합'][i] === t);
+  });
+  applyFilter();
+}
+
+function buildSidoFilter() {
+  document.getElementById('sido-filter').innerHTML = SIDO_ORDER.map(s =>
+    `<button class="sido-btn${s===currentSido?' active':''}" onclick="selectSido('${s}')">${s}</button>`
+  ).join('');
+}
+
+function selectSido(s) {
+  currentSido = s;
+  currentPage = 1;
+  buildSidoFilter();
+  applyFilter();
+}
+
+function applyFilter() {
+  if (currentType !== '승용') {
+    document.getElementById('grid').innerHTML = '<div class="empty">데이터 준비 중입니다</div>';
+    document.getElementById('pagination').innerHTML = '';
+    // 카운트 없음
+    return;
+  }
+
+  let data = DATA.filter(d => d.sido !== '공단');
+  if (currentSido !== '전체') data = data.filter(d => d.sido === currentSido);
+
+  const sort = document.getElementById('sort-select').value;
+  if      (sort === 'rate-desc')      data.sort((a,b) => b.rate - a.rate);
+  else if (sort === 'rate-asc')       data.sort((a,b) => a.rate - b.rate);
+  else if (sort === 'remaining-desc') data.sort((a,b) => b.remaining - a.remaining);
+  else                                data.sort((a,b) => a.region.localeCompare(b.region,'ko'));
+
+  filtered = data;
+  // 카운트 표시 제거됨
+  renderPage();
+}
+
+function renderPage() {
+  const total = filtered.length;
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  currentPage = Math.min(currentPage, totalPages);
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const page  = filtered.slice(start, start + PAGE_SIZE);
+
+  document.getElementById('grid').innerHTML = page.length === 0
+    ? '<div class="empty">해당 지역 데이터가 없습니다</div>'
+    : page.map(d => {
+        const c = color(d.rate);
+        const w = Math.min(d.rate, 100);
+        const closed = d.remaining <= 0;
+        return `<div class="card">
+  <div class="card-head">
+    <div class="card-region">${d.region}</div>
+    <div class="card-sido">${d.sido}</div>
+    ${closed ? '<span class="closed-badge">접수마감</span>' : ''}
+  </div>
+  <div class="card-stats">
+    <div class="stat-row"><span class="stat-label">공고대수</span><span class="stat-val">${d.announced.toLocaleString()}대</span></div>
+    <div class="stat-row"><span class="stat-label">접수대수</span><span class="stat-val blue">${d.applied.toLocaleString()}대</span></div>
+    <div class="stat-row"><span class="stat-label">출고대수</span><span class="stat-val green">${d.delivered.toLocaleString()}대</span></div>
+    <div class="stat-row"><span class="stat-label">출고잔여</span><span class="stat-val">${d.deliveryRemaining.toLocaleString()}대</span></div>
+  </div>
+  <div class="card-footer">
+    <div class="prog-bg"><div class="prog-bar ${c}" style="width:${w}%"></div></div>
+    <div class="rate-row"><span class="rate-num ${c}">${d.rate}%</span></div>
+  </div>
+</div>`;
+      }).join('');
+
+  renderPagination(totalPages);
+}
+
+function renderPagination(totalPages) {
+  if (totalPages <= 1) { document.getElementById('pagination').innerHTML = ''; return; }
+
+  const MAX_BTN = 7;
+  let pages = [];
+  if (totalPages <= MAX_BTN) {
+    pages = Array.from({length: totalPages}, (_,i) => i+1);
+  } else {
+    pages = [1];
+    let lo = Math.max(2, currentPage - 2);
+    let hi = Math.min(totalPages - 1, currentPage + 2);
+    if (lo > 2)            pages.push('…');
+    for (let i = lo; i <= hi; i++) pages.push(i);
+    if (hi < totalPages-1) pages.push('…');
+    pages.push(totalPages);
+  }
+
+  const btns = pages.map(p =>
+    p === '…'
+      ? `<span class="page-info">…</span>`
+      : `<button class="page-btn${p===currentPage?' active':''}" onclick="goPage(${p})">${p}</button>`
+  ).join('');
+
+  document.getElementById('pagination').innerHTML =
+    `<button class="page-btn" onclick="goPage(${currentPage-1})" ${currentPage===1?'disabled':''}>‹</button>` +
+    btns +
+    `<button class="page-btn" onclick="goPage(${currentPage+1})" ${currentPage===totalPages?'disabled':''}>›</button>`;
+}
+
+function goPage(p) {
+  currentPage = p;
+  renderPage();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+buildSidoFilter();
+applyFilter();
+</script>
+</body>
+</html>
