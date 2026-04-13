@@ -32,8 +32,14 @@ pip3 install pandas xlrd
 
 ### 방법 1 — 엑셀을 받으면 바로 HTML 업데이트 (가장 편함)
 
+**승용차:**
 ```bash
 python3 tools/sync.py ~/Downloads/총괄현황\(전기자동차\ 승용\).xls
+```
+
+**화물차:**
+```bash
+python3 tools/sync.py ~/Downloads/총괄현황\(전기자동차\ 화물\).xls --type 화물
 ```
 
 완료되면 `preview/index.html` 안의 데이터가 자동으로 교체됩니다.
@@ -42,6 +48,7 @@ JSON 파일도 함께 저장하고 싶다면:
 
 ```bash
 python3 tools/sync.py ~/Downloads/총괄현황\(전기자동차\ 승용\).xls --save-json data/승용.json
+python3 tools/sync.py ~/Downloads/총괄현황\(전기자동차\ 화물\).xls --type 화물 --save-json data/화물.json
 ```
 
 ---
@@ -51,13 +58,21 @@ python3 tools/sync.py ~/Downloads/총괄현황\(전기자동차\ 승용\).xls --
 **① 엑셀 → JSON 변환**
 
 ```bash
+# 승용차
 python3 tools/convert.py ~/Downloads/총괄현황\(전기자동차\ 승용\).xls data/승용.json
+
+# 화물차
+python3 tools/convert.py ~/Downloads/총괄현황\(전기자동차\ 화물\).xls data/화물.json --type 화물
 ```
 
 **② JSON → index.html 업데이트**
 
 ```bash
+# 승용차
 python3 tools/update.py data/승용.json
+
+# 화물차
+python3 tools/update.py data/화물.json --type 화물
 ```
 
 ---
@@ -67,7 +82,11 @@ python3 tools/update.py data/승용.json
 Claude로부터 JSON 데이터를 받은 경우, 파일로 저장 후 아래 명령어를 실행하세요.
 
 ```bash
+# 승용차
 python3 tools/update.py data/승용.json
+
+# 화물차
+python3 tools/update.py data/화물.json --type 화물
 ```
 
 ---
