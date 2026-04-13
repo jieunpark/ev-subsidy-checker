@@ -25,11 +25,16 @@ body { font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; backgrou
 .type-tab .soon { font-size:11px; font-weight:400; opacity:.6; margin-left:4px; }
 
 /* ── 신청유형 버튼 ── */
-.apply-tabs { display:grid; grid-template-columns:repeat(5,1fr); border-radius:10px; overflow:hidden; margin-bottom:16px; border:2px solid #2563eb; }
+.apply-tabs { display:grid; grid-template-columns:repeat(5,1fr); border-radius:10px; overflow:hidden; margin-bottom:0; border:2px solid #2563eb; }
 .apply-tab { padding:10px 0; text-align:center; font-size:13px; font-weight:600; cursor:pointer; background:#fff; color:#2563eb; transition:all .15s; border:none; }
 .apply-tab + .apply-tab { border-left:2px solid #2563eb; }
 .apply-tab.active { background:#2563eb; color:#fff; }
 .apply-tab:hover:not(.active) { background:#eff6ff; }
+
+/* ── 신청유형 설명 바 ── */
+.apply-desc { display:flex; align-items:center; gap:6px; background:#eff6ff; border:2px solid #2563eb; border-top:none; border-radius:0 0 10px 10px; padding:8px 14px; margin-bottom:16px; }
+.apply-desc-icon { font-size:13px; }
+.apply-desc-text { font-size:12px; color:#1d4ed8; font-weight:500; line-height:1.4; }
 
 /* ── 시도 필터 + 정렬 ── */
 .controls { display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap; align-items:flex-start; }
@@ -98,11 +103,15 @@ body { font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; backgrou
 
   <!-- 신청유형 -->
   <div class="apply-tabs">
-    <div class="apply-tab active" onclick="switchApply('total')">전체</div>
-    <div class="apply-tab" onclick="switchApply('general')">일반</div>
+    <div class="apply-tab" onclick="switchApply('total')">전체</div>
+    <div class="apply-tab active" onclick="switchApply('general')">일반</div>
     <div class="apply-tab" onclick="switchApply('priority')">우선순위</div>
     <div class="apply-tab" onclick="switchApply('corp')">법인·기관</div>
     <div class="apply-tab" onclick="switchApply('taxi')">택시</div>
+  </div>
+  <div class="apply-desc">
+    <span class="apply-desc-icon">ℹ️</span>
+    <span class="apply-desc-text" id="apply-desc-text"></span>
   </div>
 
   <!-- 시도 필터 + 정렬 -->
@@ -128,9 +137,16 @@ const DATA = [{"sido":"서울","region":"서울특별시","announced":{"total":1
 const PAGE_SIZE = 12;
 const SIDO_ORDER = ['전체','서울','부산','대구','인천','광주','대전','울산','세종','경기','강원','충북','충남','전북','전남','경북','경남','제주'];
 const APPLY_KEYS = { total:'전체', general:'일반', priority:'우선순위', corp:'법인·기관', taxi:'택시' };
+const APPLY_DESC = {
+  total:    '모든 신청유형(일반·우선순위·법인기관·택시)의 합산 현황입니다.',
+  general:  '일반 시민 대상으로 출고·등록 순서대로 접수하는 물량입니다.',
+  priority: '다자녀·장애인·저소득층·생애최초 등 우선순위 대상자에게 먼저 배정되는 물량입니다.',
+  corp:     '법인사업자·공공기관·지방자치단체 등 기관 대상 물량입니다.',
+  taxi:     '일반택시·개인택시의 전기차 전환을 지원하는 물량입니다.',
+};
 
 let currentType  = '승용';
-let currentApply = 'total';
+let currentApply = 'general';
 let currentSido  = '전체';
 let currentPage  = 1;
 let filtered     = [];
@@ -154,6 +170,7 @@ function switchApply(key) {
   document.querySelectorAll('.apply-tab').forEach((el, i) => {
     el.classList.toggle('active', Object.keys(APPLY_KEYS)[i] === key);
   });
+  document.getElementById('apply-desc-text').textContent = APPLY_DESC[key];
   applyFilter();
 }
 
@@ -282,6 +299,7 @@ function goPage(p) {
 }
 
 buildSidoFilter();
+document.getElementById('apply-desc-text').textContent = APPLY_DESC[currentApply];
 applyFilter();
 </script>
 </body>
