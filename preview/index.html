@@ -3,18 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>2026 전기자동차 보조금 소진 현황</title>
+<title>2026 전기자동차 보조금 현황 잔여 소진 물량 조회</title>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; background: #f4f6f9; color: #1a1a2e; }
 
 .wrap { max-width: 1100px; margin: 0 auto; padding: 28px 16px; }
 
-/* 헤더 */
-.header { margin-bottom: 20px; }
-.header h1 { font-size: 20px; font-weight: 700; }
-.header p  { font-size: 12px; color: #999; margin-top: 4px; }
-.update-badge { display:inline-block; background:#e8f4fd; color:#2563eb; font-size:11px; padding:2px 10px; border-radius:20px; margin-top:6px; font-weight:600; }
 
 /* ── 차종 탭 ── */
 .type-tabs { display:grid; grid-template-columns:repeat(3,1fr); border-radius:12px; overflow:hidden; margin-bottom:10px; border:2px solid #1a1a2e; }
@@ -88,12 +83,6 @@ body { font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; backgrou
 </head>
 <body>
 <div class="wrap">
-  <div class="header">
-    <h1>⚡ 2026년 전기자동차 보조금 소진 현황</h1>
-    <p>민간보급사업 기준 | 접수 소진율 = 접수대수 ÷ 민간공고대수</p>
-    <span class="update-badge">📅 2026년 상반기 기준</span>
-  </div>
-
   <!-- 차종 탭 -->
   <div class="type-tabs">
     <div class="type-tab active" onclick="switchType('승용')">승용차</div>
