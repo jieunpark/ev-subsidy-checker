@@ -32,14 +32,16 @@ pip3 install pandas xlrd
 
 ### 방법 1 — 엑셀을 받으면 바로 HTML 업데이트 (가장 편함)
 
+엑셀 파일을 `downloads/ev-money-data.xls`로 저장 후:
+
 **승용차:**
 ```bash
-python3 tools/sync.py ~/Downloads/총괄현황\(전기자동차\ 승용\).xls
+python3 tools/sync.py downloads/ev-money-data.xls
 ```
 
 **화물차:**
 ```bash
-python3 tools/sync.py ~/Downloads/총괄현황\(전기자동차\ 화물\).xls --type 화물
+python3 tools/sync.py downloads/ev-money-data.xls --type 화물
 ```
 
 완료되면 `preview/index.html` 안의 데이터가 자동으로 교체됩니다.
@@ -47,8 +49,8 @@ python3 tools/sync.py ~/Downloads/총괄현황\(전기자동차\ 화물\).xls --
 JSON 파일도 함께 저장하고 싶다면:
 
 ```bash
-python3 tools/sync.py ~/Downloads/총괄현황\(전기자동차\ 승용\).xls --save-json data/승용.json
-python3 tools/sync.py ~/Downloads/총괄현황\(전기자동차\ 화물\).xls --type 화물 --save-json data/화물.json
+python3 tools/sync.py downloads/ev-money-data.xls --save-json data/승용.json
+python3 tools/sync.py downloads/ev-money-data.xls --type 화물 --save-json data/화물.json
 ```
 
 ---
@@ -59,10 +61,10 @@ python3 tools/sync.py ~/Downloads/총괄현황\(전기자동차\ 화물\).xls --
 
 ```bash
 # 승용차
-python3 tools/convert.py ~/Downloads/총괄현황\(전기자동차\ 승용\).xls data/승용.json
+python3 tools/convert.py downloads/ev-money-data.xls data/승용.json
 
 # 화물차
-python3 tools/convert.py ~/Downloads/총괄현황\(전기자동차\ 화물\).xls data/화물.json --type 화물
+python3 tools/convert.py downloads/ev-money-data.xls data/화물.json --type 화물
 ```
 
 **② JSON → index.html 업데이트**

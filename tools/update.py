@@ -13,6 +13,7 @@ import json
 import re
 import argparse
 from pathlib import Path
+from datetime import date
 
 HTML_PATH = Path(__file__).parent.parent / 'preview' / 'index.html'
 
@@ -44,6 +45,15 @@ def update_html(data: list, html_path: Path = HTML_PATH, vehicle_type: str = '�
 
     # lambda 사용: re.sub 대체 문자열에서 \n 등이 리터럴로 변환되는 것 방지
     updated = pattern.sub(lambda m: new_block, content)
+
+    # 업데이트 날짜 교체
+    today = date.today().strftime('%Y-%m-%d')
+    updated = re.sub(
+        r'(<span class="data-updated">업데이트 : )[\d-]+(</span>)',
+        rf'\g<1>{today}\g<2>',
+        updated
+    )
+
     html_path.write_text(updated, encoding='utf-8')
     print(f"업데이트 완료: {html_path}  ({len(data)}개 지역, 차종={vehicle_type})")
 
