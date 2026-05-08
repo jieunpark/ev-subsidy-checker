@@ -27,10 +27,10 @@ def update_html(data: list, html_path: Path = HTML_PATH, vehicle_type: str = '�
     marker_start, marker_end, var_name = MARKERS[vehicle_type]
     content = html_path.read_text(encoding='utf-8')
 
+    json_str = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</script>', '<\\/script>')
     new_block = (
         f'{marker_start}\n'
-        # </script> 문자열이 있으면 스크립트 태그가 조기 종료되므로 이스케이프
-        f'{var_name}{json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</script>", "<\\/script>")};'
+        f'{var_name}{json_str};'
         f'\n{marker_end}'
     )
 

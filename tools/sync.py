@@ -26,8 +26,9 @@ def main():
     parser.add_argument('--save-json', metavar='PATH', help='JSON 파일로도 저장할 경로')
     args = parser.parse_args()
 
+    special_key = 'taxi' if args.type == '승용' else 'delivery'
     print(f"1) 엑셀 변환 중: {args.excel}")
-    data = excel_to_json(args.excel)
+    data = excel_to_json(args.excel, special_key=special_key)
     print(f"   → {len(data)}개 지역 파싱 완료")
 
     if args.save_json:

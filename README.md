@@ -61,7 +61,7 @@ python3 tools/sync.py downloads/ev-money-data.xls --type 화물 --save-json data
 
 ```bash
 # 승용차
-python3 tools/convert.py downloads/ev-money-data.xls data/승용.json
+python3 tools/convert.py downloads/ev-money-data.xls data/승용.json --type 승용
 
 # 화물차
 python3 tools/convert.py downloads/ev-money-data.xls data/화물.json --type 화물
